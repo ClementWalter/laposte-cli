@@ -74,9 +74,9 @@ POSTAGE_TYPES = {"recommande": "LREL", "lrel": "LREL", "lettre-rouge": "LEL", "l
 
 # --- Config + browser cookie extraction --------------------------------------
 
-# Which browsers browser_cookie3 supports. We default to chrome which is what
-# 99% of users have; the user can override with `--browser firefox/safari/edge`
-# if their laposte.fr session lives somewhere else.
+# Browsers `--browser` accepts: browser_cookie3's loaders, plus Dia defined
+# below. Chrome is the default; `--browser dia/firefox/safari/...` reads the
+# laposte.fr session from another browser.
 SUPPORTED_BROWSERS = {
     "chrome": "chrome",
     "firefox": "firefox",
@@ -86,7 +86,31 @@ SUPPORTED_BROWSERS = {
     "chromium": "chromium",
     "opera": "opera",
     "arc": "arc",
+    "dia": "dia",
 }
+
+
+class _Dia(browser_cookie3.ChromiumBased):
+    """Dia (The Browser Company), a Chromium browser browser_cookie3 does not list."""
+
+    def __init__(self, cookie_file=None, domain_name="", key_file=None):
+        super().__init__(
+            browser="Dia", cookie_file=cookie_file, domain_name=domain_name, key_file=key_file,
+            osx_cookies=["~/Library/Application Support/Dia/User Data/Default/Cookies",
+                         "~/Library/Application Support/Dia/User Data/Profile */Cookies"],
+            os_crypt_name="chrome", osx_key_service="Dia Safe Storage", osx_key_user="Dia",
+        )
+
+
+def dia(cookie_file=None, domain_name="", key_file=None):
+    """Cookie jar of Dia's first profile holding a cookie store, like browser_cookie3.arc."""
+    return _Dia(cookie_file, domain_name, key_file).load()
+
+
+def _cookie_loader(browser: str):
+    """The cookie-jar function for a browser name: browser_cookie3's, or this module's for Dia."""
+    name = SUPPORTED_BROWSERS.get(browser, browser)
+    return dia if name == "dia" else getattr(browser_cookie3, name, None)
 
 
 
@@ -154,7 +178,7 @@ def get_browser_cookies(browser: str = "chrome") -> tuple[str, str]:
     `laposte.fr` and `moncompte.laposte.fr` so the SSO bounce can complete
     server-side without ever opening a browser.
     """
-    fn = getattr(browser_cookie3, SUPPORTED_BROWSERS.get(browser, browser), None)
+    fn = _cookie_loader(browser)
     if fn is None:
         raise click.ClickException(
             f"Unknown browser '{browser}'. Try: {', '.join(SUPPORTED_BROWSERS)}"
@@ -190,7 +214,7 @@ def get_browser_cookies(browser: str = "chrome") -> tuple[str, str]:
 
 def get_browser_jar(browser: str = "chrome"):
     """Same as get_browser_cookies but returns the full CookieJar (for sessions)."""
-    fn = getattr(browser_cookie3, SUPPORTED_BROWSERS.get(browser, browser), None)
+    fn = _cookie_loader(browser)
     if fn is None:
         raise click.ClickException(f"Unknown browser '{browser}'.")
     return fn(domain_name="laposte.fr")

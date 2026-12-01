@@ -50,7 +50,7 @@ has verified access with La Poste. If it errors with "Not logged in", the user
 needs to:
 
 1. Open https://www.laposte.fr in Chrome (or another supported browser:
-   firefox/safari/edge/brave/chromium/opera/arc), log in, and open Courrier en
+   firefox/safari/edge/brave/chromium/opera/arc/dia), log in, and open Courrier en
    ligne.
 2. Run `laposte login --browser <name>` once. On macOS Chrome the first read
    may pop a Keychain prompt — the user accepts it once.

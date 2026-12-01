@@ -214,6 +214,26 @@ def test_login_logout_login_lifecycle(app, auth_state, provider):
         restored.exit_code,
     ) == (0, 0, 0, 1, 0, 0)
 
+
+def test_dia_resolves_to_the_dia_cookie_loader(app):
+    assert app._cookie_loader("dia") is app.dia
+
+
+def test_login_reads_cookies_from_dia(app, auth_state, validation, monkeypatch):
+    asked = []
+    monkeypatch.setattr(app, "get_browser_cookies", lambda browser: asked.append(browser) or ("s=1", "123"))
+    CliRunner().invoke(app.cli, ["login", "--browser", "dia"])
+    assert asked == ["dia"]
+
+
+def test_dia_unlocks_its_store_with_the_dia_keychain_item(app, monkeypatch, tmp_path):
+    asked = []
+    monkeypatch.setattr(app.browser_cookie3.sys, "platform", "darwin")
+    monkeypatch.setattr(app.browser_cookie3, "_get_osx_keychain_password",
+                        lambda service, user: asked.append((service, user)) or "stub")
+    app._Dia(cookie_file=str(tmp_path / "Cookies"), domain_name="laposte.fr")
+    assert asked == [("Dia Safe Storage", "Dia")]
+
 if __name__ == "__main__":
     import sys
 

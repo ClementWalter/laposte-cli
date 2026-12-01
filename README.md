@@ -53,7 +53,7 @@ with owner-only permissions and synchronizes them through the vault broker.
 Cookies are re-read live for browser-configured logins on each command.
 
 Supported browsers: `chrome`, `firefox`, `safari`, `edge`, `brave`,
-`chromium`, `opera`, `arc`.
+`chromium`, `opera`, `arc`, `dia`.
 
 Verify:
 

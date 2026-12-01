@@ -181,8 +181,9 @@ success.
 | HTTP 503 *Backend fetch failed* (Varnish) | Transient La Poste hiccup | Just retry |
 | `Upload failed: 400 ... SENDING_NOT_FOUND` | sendingId out of sync | Should self-recover; re-run |
 
-- La Poste's service-unavailable page can also appear when it rejects a stale
-  CLI session. Log in on laposte.fr and open Courrier en ligne before retrying.
+- La Poste answers a missing or expired session with HTTP 403 and its
+  "Site indisponible" outage page, even when the site is up. The CLI reports it
+  as "did not accept the session": log in on laposte.fr, then `laposte login`.
 - The cart sticks around for ~24h in
   `https://www.laposte.fr/checkout/recapitulatif`. To cancel a queued cart the
   user empties it in the browser (no CLI command for that).

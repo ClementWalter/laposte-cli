@@ -381,11 +381,12 @@ def fetch_sender_addresses(session: requests.Session) -> list[dict]:
             "Check your connection and try again."
         ) from None
     if r.status_code >= 400:
-        # La Poste also serves its outage page with 403; status alone is ambiguous.
+        # La Poste answers a missing or expired session with its outage page and 403.
         if "Site indisponible - Incident en cours - La Poste" in r.text:
             message = (
-                f"La Poste returned its service-unavailable page (HTTP {r.status_code}). "
-                "Check your browser session or try again later."
+                f"La Poste did not accept the session (HTTP {r.status_code}, "
+                "'Site indisponible' page). Log in at https://www.laposte.fr, "
+                "then run 'laposte login'."
             )
         elif r.status_code in (401, 412):
             message = (

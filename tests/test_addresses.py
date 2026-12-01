@@ -48,7 +48,7 @@ def response(app):
         (
             403,
             "<title>Site indisponible - Incident en cours - La Poste</title>",
-            "La Poste returned its service-unavailable page (HTTP 403). Check your browser session or try again later.",
+            "La Poste did not accept the session (HTTP 403, 'Site indisponible' page). Log in at https://www.laposte.fr, then run 'laposte login'.",
         ),
         (
             503,
@@ -131,7 +131,7 @@ def address_server(app, monkeypatch):
         thread.join()
 
 
-def test_addresses_command_outage(app, address_server):
+def test_addresses_command_rejected_session(app, address_server):
     address_server.update(
         status=403,
         body=b"<title>Site indisponible - Incident en cours - La Poste</title>synthetic-secret",
@@ -139,7 +139,7 @@ def test_addresses_command_outage(app, address_server):
     result = CliRunner().invoke(app.cli, ["addresses"])
     assert (result.exit_code, result.output) == (
         1,
-        "Error: La Poste returned its service-unavailable page (HTTP 403). Check your browser session or try again later.\n",
+        "Error: La Poste did not accept the session (HTTP 403, 'Site indisponible' page). Log in at https://www.laposte.fr, then run 'laposte login'.\n",
     )
 
 

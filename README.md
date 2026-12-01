@@ -79,9 +79,9 @@ Browser-configured logins use current browser cookies for the same account,
 with the saved session as a fallback when that browser login is unavailable.
 Shared sessions without a browser preference use their saved cookies directly.
 
-La Poste's service-unavailable page can also appear when it rejects a stale
-CLI session. It does not establish an outage. Log in on laposte.fr and open
-Courrier en ligne before retrying `laposte addresses`.
+La Poste answers a missing or expired session with HTTP 403 and its
+"Site indisponible" outage page, even when the site is up. The CLI reports it
+as "did not accept the session": log in on laposte.fr, then run `laposte login`.
 
 ## Remove a saved address
 
